@@ -11,7 +11,7 @@ const config: Config = {
   },
   testMatch: ['<rootDir>/tests/**/*.test.ts'],
   collectCoverageFrom: ['src/**/*.ts', '!src/index.ts'],
-  coverageReporters: ['text', 'lcov', 'json-summary'],
+  coverageReporters: [['text', { file: 'coverage.txt', path: './coverage' }], 'lcov', 'json-summary'],
   coverageThreshold: {
     global: {
       lines: 95,
