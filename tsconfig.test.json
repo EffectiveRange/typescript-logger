@@ -4,8 +4,9 @@
     "module": "ES2022",
     "isolatedModules": true,
     "noEmit": true,
+    "allowImportingTsExtensions": true,
     "rootDir": ".",
     "types": ["node", "jest"]
   },
-  "include": ["src", "tests", "jest.config.ts"]
+  "include": ["src", "tests", "jest.config.ts", "jest.ci.config.ts"]
 }
