@@ -1,0 +1,96 @@
+on:
+  push:
+    branches: [ main ]
+    tags: [ v*.*.* ]
+
+  pull_request:
+    branches: [ main ]
+    types:
+      - synchronize
+      - opened
+      - reopened
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.sha }}
+  cancel-in-progress: true
+
+env:
+  GITHUB_TOKEN_TO_USE: ${{ secrets.ACTIONS_RO_TOKEN || github.token }}
+  GITHUB_ACTION: "TRUE"
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    permissions:
+      checks: write
+      contents: write
+      discussions: write
+      pull-requests: write
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v6
+        with:
+          node-version: 26
+
+      - name: Install dependencies
+        run: npm install
+
+      - name: Build, lint, and test
+        run: |
+          npm run build
+          npm run lint
+          npm run test:ci
+
+      - name: Prepare coverage report in markdown
+        uses: fingerprintjs/action-coverage-report-md@v2
+        id: coverage
+
+      - name: Add coverage comment to the PR
+        uses: marocchino/sticky-pull-request-comment@v3
+        with:
+          message: ${{ steps.coverage.outputs.markdownReport }}
+
+      - name: Check coverage thresholds
+        run: |
+          npm run check:coverage
+
+  release:
+    if: startsWith(github.ref, 'refs/tags/')
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      packages: write
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v6
+        with:
+          node-version: 26
+          registry-url: https://npm.pkg.github.com
+          scope: '@effectiverange'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Set package version from tag
+        run: npm version "${GITHUB_REF_NAME#v}" --no-git-tag-version --allow-same-version
+
+      - name: Build
+        run: npm run build
+
+      - name: Publish to GitHub Packages
+        run: npm publish
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Create release
+        uses: softprops/action-gh-release@v3
+        with:
+          generate_release_notes: true
+          make_latest: true
