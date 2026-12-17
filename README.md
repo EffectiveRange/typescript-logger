@@ -42,6 +42,9 @@ with error stacks. Both outputs include `hostname`, `application`, `app_version`
 and timestamps formatted as `YYYY-MM-DD HH:mm:ss.SSS Z` in UTC, or with a numeric
 offset such as `+01:00` in other zones.
 
+Console metadata is serialized safely: circular references become `"[Circular]"`
+and `BigInt` values become decimal strings, preserving their precision.
+
 ## Dependency injection and child loggers
 
 ```ts
@@ -90,3 +93,17 @@ const logger = new LoggerBuilder('orders-api', '1.2.3')
 The builder uses the same defaults and validation as `createLogger`.
 `withoutFile()` removes a previously configured file transport. Each `build()`
 creates an independent root logger.
+
+## Development
+
+```sh
+npm ci
+npm run build
+npm run typecheck
+npm run lint
+npm run test:ci
+```
+
+`typecheck` checks source, tests and the Jest configuration without emitting files.
+`test:ci` enforces coverage thresholds through Jest: 95% lines, functions and
+statements, and 85% branches.

@@ -6,6 +6,5 @@
   "trailingComma": "none",
   "bracketSpacing": true,
   "objectWrap": "preserve",
-  "arrowParens": "always",
-  "parser": "typescript"
+  "arrowParens": "always"
 }

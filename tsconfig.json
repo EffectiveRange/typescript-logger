@@ -6,9 +6,6 @@
     "esModuleInterop": true,
     "declaration": true,
 
-    "experimentalDecorators": true,
-    "emitDecoratorMetadata": true,
-
     "outDir": "dist",
     "rootDir": "src",
 
@@ -17,9 +14,5 @@
     "pretty": true,
     "types": ["node"]
   },
-  "tsc-alias": {
-    "resolveFullPaths": true,
-    "verbose": false
-  },
-  "include": ["src/**/**.*"],
+  "include": ["src"]
 }

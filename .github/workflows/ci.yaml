@@ -1,10 +1,10 @@
 on:
   push:
-    branches: [ main ]
-    tags: [ v*.*.* ]
+    branches: [main]
+    tags: [v*.*.*]
 
   pull_request:
-    branches: [ main ]
+    branches: [main]
     types:
       - synchronize
       - opened
@@ -14,17 +14,14 @@ concurrency:
   group: ${{ github.workflow }}-${{ github.sha }}
   cancel-in-progress: true
 
-env:
-  GITHUB_TOKEN_TO_USE: ${{ secrets.ACTIONS_RO_TOKEN || github.token }}
-  GITHUB_ACTION: "TRUE"
+permissions:
+  contents: read
 
 jobs:
   build:
     runs-on: ubuntu-latest
     permissions:
-      checks: write
-      contents: write
-      discussions: write
+      contents: read
       pull-requests: write
     steps:
       - name: Checkout repository
@@ -36,26 +33,25 @@ jobs:
           node-version: 26
 
       - name: Install dependencies
-        run: npm install
+        run: npm ci
 
       - name: Build, lint, and test
         run: |
           npm run build
+          npm run typecheck
           npm run lint
           npm run test:ci
 
       - name: Prepare coverage report in markdown
+        if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && github.actor != 'dependabot[bot]'
         uses: fingerprintjs/action-coverage-report-md@v2
         id: coverage
 
       - name: Add coverage comment to the PR
+        if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && github.actor != 'dependabot[bot]'
         uses: marocchino/sticky-pull-request-comment@v3
         with:
           message: ${{ steps.coverage.outputs.markdownReport }}
-
-      - name: Check coverage thresholds
-        run: |
-          npm run check:coverage
 
   release:
     if: startsWith(github.ref, 'refs/tags/')

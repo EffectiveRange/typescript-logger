@@ -93,6 +93,23 @@ describe('createLogger', () => {
     expect(lines[0]).toMatch(/ Z \[info]: plain\n$/);
   });
 
+  it('serializes circular metadata and BigInt values without throwing or losing precision', () => {
+    const lines = captureConsole();
+    const logger = root();
+    const circular: { self?: unknown } = {};
+    circular.self = circular;
+    const id = 9007199254740993n;
+
+    expect(() => logger.info('complex metadata', { circular, id })).not.toThrow();
+    logger.info('still logging');
+
+    expect(lines).toHaveLength(2);
+    expect(lines[0]).toContain('"circular":{"self":"[Circular]"}');
+    expect(lines[0]).toContain('"id":"9007199254740993"');
+    expect(lines[1]).toContain('still logging');
+    expect(circular.self).toBe(circular);
+  });
+
   it('writes structured JSON with metadata, context and error stacks to an opt-in file', async () => {
     captureConsole();
     const directory = await mkdtemp(path.join(os.tmpdir(), 'typescript-logger-'));

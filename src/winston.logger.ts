@@ -1,8 +1,10 @@
 import os from 'node:os';
+import { configure } from 'safe-stable-stringify';
 import winston, { Logger } from 'winston';
 
 const { combine, timestamp, errors, json, colorize, printf } = winston.format;
 const { Console, File } = winston.transports;
+const stringify = configure({ deterministic: false });
 
 export type LogLevel = 'error' | 'warn' | 'info' | 'http' | 'verbose' | 'debug' | 'silly';
 
@@ -66,7 +68,9 @@ export function createLogger(options: LoggerOptions): Logger {
       const contextString = meta['context'] ? ` [${meta['context']}]` : '';
       delete meta['context'];
 
-      const metaString = Object.keys(meta).length ? ` ${JSON.stringify(meta)}` : '';
+      const metaString = Object.keys(meta).length
+        ? ` ${stringify(meta, (_key, value: unknown): unknown => (typeof value === 'bigint' ? value.toString() : value))}`
+        : '';
 
       return `${timestamp} [${level}]: ${stack || message}${contextString}${metaString}`;
     })

@@ -3,11 +3,9 @@
   "compilerOptions": {
     "module": "ES2022",
     "isolatedModules": true,
+    "noEmit": true,
     "rootDir": ".",
     "types": ["node", "jest"]
   },
-  "include": [
-    "src",
-    "test"
-  ]
+  "include": ["src", "tests", "jest.config.ts"]
 }
