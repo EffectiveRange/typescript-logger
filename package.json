@@ -34,7 +34,7 @@
     "jest:base": "node --experimental-vm-modules node_modules/jest/bin/jest.js --verbose --silent",
     "test": "npm run jest:base -- --runInBand --detectOpenHandles --config jest.config.ts",
     "test:coverage": "npm run jest:base -- --runInBand --detectOpenHandles --coverage --config jest.config.ts",
-    "test:ci": "npm run jest:base -- --runInBand --detectOpenHandles --ci --coverage --config jest.config.ts"
+    "test:ci": "npm run jest:base -- --runInBand --detectOpenHandles --ci --coverage --config jest.ci.config.ts"
   },
   "dependencies": {
     "winston": "^3.19.0",
