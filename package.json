@@ -38,7 +38,7 @@
   },
   "dependencies": {
     "winston": "^3.19.0",
-    "safe-stable-stringify": "^2.5.0"
+    "safe-stable-stringify": "^3.0.1"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
