@@ -104,7 +104,7 @@ describe('createLogger', () => {
     logger.info('still logging');
 
     expect(lines).toHaveLength(2);
-    expect(lines[0]).toContain('"circular":{"self":"[Circular]"}');
+    expect(lines[0]).toContain('"circular":{"self":"[Circular: 1]"}');
     expect(lines[0]).toContain('"id":"9007199254740993"');
     expect(lines[1]).toContain('still logging');
     expect(circular.self).toBe(circular);
